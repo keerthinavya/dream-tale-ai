@@ -1,0 +1,38 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Z6dsXeP1tLtv2cyUJ_wk9"
+uri = "file://artifacts/dreamtale/public/images/hero-bg.png"
+type = "image"
+title = "Hero background night sky"
+
+[[generated]]
+id = "aTpzmlImnswvNzn3g4Bnt"
+uri = "file://artifacts/dreamtale/public/images/universe-adventure.png"
+type = "image"
+title = "Adventure universe illustration"
+
+[[generated]]
+id = "ht9xfnxhQJThYQzyzEmRL"
+uri = "file://artifacts/dreamtale/public/images/universe-princess.png"
+type = "image"
+title = "Princess universe illustration"
+
+[[generated]]
+id = "SrhQBdgeJk0mWtmpr-SZy"
+uri = "file://artifacts/dreamtale/public/images/universe-hindu.png"
+type = "image"
+title = "Hindu mythology universe"
+
+[[generated]]
+id = "Zv-gAwKpS03RUpLfhDVj7"
+uri = "file://artifacts/dreamtale/public/images/universe-bible.png"
+type = "image"
+title = "Bible universe illustration"
+
+[[generated]]
+id = "icS0CWcMd64r7VwHnLNiM"
+uri = "file://artifacts/dreamtale/public/images/universe-moral.png"
+type = "image"
+title = "Moral universe illustration"

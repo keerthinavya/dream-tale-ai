@@ -3,13 +3,20 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DreamTale AI - Personalized AI Storytelling for Kids
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profiles
+    description: Child profile management
+  - name: stories
+    description: Story creation and management
+  - name: dashboard
+    description: Parent dashboard aggregates
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,265 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profiles:
+    get:
+      operationId: listProfiles
+      tags: [profiles]
+      summary: List all child profiles
+      responses:
+        "200":
+          description: List of child profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Profile"
+    post:
+      operationId: createProfile
+      tags: [profiles]
+      summary: Create a child profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /profiles/{id}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get a child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Update a child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    delete:
+      operationId: deleteProfile
+      tags: [profiles]
+      summary: Delete a child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stories:
+    get:
+      operationId: listStories
+      tags: [stories]
+      summary: List stories
+      parameters:
+        - name: profileId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: universe
+          in: query
+          required: false
+          schema:
+            type: ["string", "null"]
+        - name: isFavorite
+          in: query
+          required: false
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: List of stories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Story"
+    post:
+      operationId: createStory
+      tags: [stories]
+      summary: Generate and create a new story
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoryInput"
+      responses:
+        "201":
+          description: Story created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  /stories/{id}:
+    get:
+      operationId: getStory
+      tags: [stories]
+      summary: Get a story by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Story found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteStory
+      tags: [stories]
+      summary: Delete a story
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stories/{id}/favorite:
+    patch:
+      operationId: toggleFavorite
+      tags: [stories]
+      summary: Toggle story favorite status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  /stories/{id}/choice:
+    post:
+      operationId: makeStoryChoice
+      tags: [stories]
+      summary: Submit a choose-your-adventure choice to continue the story
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoryChoiceInput"
+      responses:
+        "200":
+          description: Next chapter generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get parent dashboard summary stats
+      responses:
+        "200":
+          description: Summary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-stories:
+    get:
+      operationId: getRecentStories
+      tags: [dashboard]
+      summary: Get recently created stories across all profiles
+      responses:
+        "200":
+          description: Recent stories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Story"
+
+  /dashboard/universe-stats:
+    get:
+      operationId: getUniverseStats
+      tags: [dashboard]
+      summary: Get story counts grouped by universe
+      responses:
+        "200":
+          description: Universe stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UniverseStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +300,180 @@ components:
       required:
         - status
 
+    Profile:
+      type: object
+      required: [id, name, age, language, readingLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: ["string", "null"]
+        language:
+          type: string
+        readingLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    ProfileInput:
+      type: object
+      required: [name, age, language, readingLevel]
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          minimum: 3
+          maximum: 12
+        gender:
+          type: ["string", "null"]
+        language:
+          type: string
+        readingLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        avatarUrl:
+          type: ["string", "null"]
+
+    ProfileUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+          minimum: 3
+          maximum: 12
+        gender:
+          type: ["string", "null"]
+        language:
+          type: string
+        readingLevel:
+          type: string
+          enum: [beginner, intermediate, advanced]
+        avatarUrl:
+          type: ["string", "null"]
+
+    Story:
+      type: object
+      required: [id, profileId, title, content, universe, genre, mood, storyStyle, wordLength, isFavorite, createdAt]
+      properties:
+        id:
+          type: integer
+        profileId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        universe:
+          type: string
+          enum: [adventure, princess, hindu-mythology, bible, moral-educational]
+        genre:
+          type: string
+        mood:
+          type: string
+          enum: [peaceful, funny, exciting, educational, emotional, inspirational]
+        storyStyle:
+          type: string
+          enum: [rhyming-bedtime, fairy-tale, adventure, comedy, educational-journey]
+        wordLength:
+          type: string
+          enum: [short, medium, long]
+        creativity:
+          type: number
+        moralLesson:
+          type: ["string", "null"]
+        characterName:
+          type: ["string", "null"]
+        choices:
+          type: ["array", "null"]
+          items:
+            type: string
+        illustrationUrl:
+          type: ["string", "null"]
+        isFavorite:
+          type: boolean
+        readingProgress:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    StoryInput:
+      type: object
+      required: [profileId, universe, genre, mood, storyStyle, wordLength]
+      properties:
+        profileId:
+          type: integer
+        universe:
+          type: string
+          enum: [adventure, princess, hindu-mythology, bible, moral-educational]
+        genre:
+          type: string
+        mood:
+          type: string
+          enum: [peaceful, funny, exciting, educational, emotional, inspirational]
+        storyStyle:
+          type: string
+          enum: [rhyming-bedtime, fairy-tale, adventure, comedy, educational-journey]
+        wordLength:
+          type: string
+          enum: [short, medium, long]
+        creativity:
+          type: number
+          minimum: 0.1
+          maximum: 0.9
+        characterName:
+          type: ["string", "null"]
+        characterType:
+          type: ["string", "null"]
+        moralLesson:
+          type: ["string", "null"]
+        kingdomName:
+          type: ["string", "null"]
+        magicalPowers:
+          type: ["string", "null"]
+
+    StoryChoiceInput:
+      type: object
+      required: [choice]
+      properties:
+        choice:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalProfiles, totalStories, totalFavorites, storiesThisWeek]
+      properties:
+        totalProfiles:
+          type: integer
+        totalStories:
+          type: integer
+        totalFavorites:
+          type: integer
+        storiesThisWeek:
+          type: integer
+        mostActiveProfile:
+          type: ["string", "null"]
+        topUniverse:
+          type: ["string", "null"]
+
+    UniverseStat:
+      type: object
+      required: [universe, count]
+      properties:
+        universe:
+          type: string
+        count:
+          type: integer
+        label:
+          type: string

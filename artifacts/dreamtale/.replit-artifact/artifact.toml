@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "DreamTale AI"
+version = "1.0.0"
+id = "artifacts/dreamtale"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18572
+
+[services.development]
+run = "pnpm --filter @workspace/dreamtale run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dreamtale", "run", "build" ]
+publicDir = "artifacts/dreamtale/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18572"
+BASE_PATH = "/"
