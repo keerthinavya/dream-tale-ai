@@ -1,22 +1,33 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI } from "@google/genai";
 import { logger } from "./logger";
 
-if (!process.env.GEMINI_API_KEY) {
-  logger.warn("GEMINI_API_KEY is not set — AI story generation will use fallback templates");
+const apiKeyExists = !!process.env.GEMINI_API_KEY;
+logger.info({ apiKeyExists }, "Gemini API key present");
+
+if (!apiKeyExists) {
+  logger.warn("GEMINI_API_KEY is not set — story generation will fail");
 }
 
 // Lazily initialise so the server starts even if the key is missing
-let _genAI: GoogleGenerativeAI | null = null;
+let _ai: GoogleGenAI | null = null;
 
-function getClient(): GoogleGenerativeAI {
-  if (!_genAI) {
+function getClient(): GoogleGenAI {
+  if (!_ai) {
     if (!process.env.GEMINI_API_KEY) {
       throw new Error("GEMINI_API_KEY environment variable is not set");
     }
-    _genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    _ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   }
-  return _genAI;
+  return _ai;
 }
+
+// Model fallback chain — tries each in order until one succeeds
+const MODELS = [
+  "gemini-1.5-flash-latest",
+  "gemini-1.5-flash",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite",
+];
 
 export interface GeminiStoryRequest {
   childName: string;
@@ -68,9 +79,6 @@ const READING_LEVEL_INSTRUCTIONS: Record<string, string> = {
   advanced: "Use rich vocabulary, vivid imagery, and a more complex narrative structure. Ideal for ages 10-12.",
 };
 
-/**
- * Build a rich, detailed prompt for Gemini based on story parameters.
- */
 function buildPrompt(req: GeminiStoryRequest): string {
   const targetWords = WORD_COUNTS[req.wordLength] ?? 700;
   const heroName = req.characterName || req.childName;
@@ -111,61 +119,62 @@ REQUIREMENTS:
 Write the story now:`;
 }
 
-/**
- * Generate a story using Google Gemini API.
- * Returns { title, content } or throws on failure.
- */
 export async function generateStoryWithGemini(
   req: GeminiStoryRequest
 ): Promise<{ title: string; content: string }> {
-  const client = getClient();
-
-  // gemini-1.5-flash is fast, affordable, and great for creative writing
-  const model = client.getGenerativeModel({
-    model: "gemini-1.5-flash",
-    generationConfig: {
-      temperature: Math.min(Math.max(req.creativity, 0.1), 1.0),
-      topP: 0.95,
-      maxOutputTokens: 2048,
-    },
-  });
-
+  const ai = getClient();
   const prompt = buildPrompt(req);
-  const result = await model.generateContent(prompt);
-  const text = result.response.text().trim();
 
-  // Extract title from the first line if present
+  let text: string | undefined;
+  let lastErr: unknown;
+
+  for (const model of MODELS) {
+    logger.info({ model, universe: req.universe, language: req.language }, "Calling Gemini API");
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          temperature: Math.min(Math.max(req.creativity, 0.1), 1.0),
+          topP: 0.95,
+          maxOutputTokens: 2048,
+        },
+      });
+      text = (response.text ?? "").trim();
+      logger.info({ model }, "Gemini API call succeeded");
+      break;
+    } catch (err: unknown) {
+      const e = err as { status?: number; message?: string };
+      logger.warn({ model, status: e?.status, message: e?.message }, "Gemini model failed, trying next");
+      lastErr = err;
+    }
+  }
+
+  if (!text) {
+    const e = lastErr as { status?: number; message?: string };
+    logger.error({ status: e?.status, message: e?.message }, "All Gemini models failed");
+    throw lastErr;
+  }
+
   let title = `${req.characterName || req.childName}'s Magical Adventure`;
   let content = text;
 
   const titleMatch = text.match(/^TITLE:\s*(.+)/m);
   if (titleMatch) {
     title = titleMatch[1].trim();
-    // Remove the title line from content
     content = text.replace(/^TITLE:\s*.+\n?/m, "").trim();
   }
 
   return { title, content };
 }
 
-/**
- * Continue a story based on a choose-your-adventure choice.
- */
 export async function continueStoryWithGemini(
   originalContent: string,
   choice: string,
   childName: string,
   language: string
 ): Promise<string> {
-  const client = getClient();
-  const model = client.getGenerativeModel({
-    model: "gemini-1.5-flash",
-    generationConfig: {
-      temperature: 0.8,
-      topP: 0.95,
-      maxOutputTokens: 1024,
-    },
-  });
+  const ai = getClient();
 
   const prompt = `Here is the beginning of a children's story:
 
@@ -177,6 +186,19 @@ The child chose: "${choice}"
 
 Continue the story from this choice in 200-300 words. Keep the same warm, child-friendly tone. Write only the continuation text — no headings. End with "The End" and a one-line moral lesson. Write in ${language}.`;
 
-  const result = await model.generateContent(prompt);
-  return result.response.text().trim();
+  let result: string | undefined;
+  for (const model of MODELS) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: { temperature: 0.8, topP: 0.95, maxOutputTokens: 1024 },
+      });
+      result = (response.text ?? "").trim();
+      break;
+    } catch {
+      // try next model
+    }
+  }
+  return result ?? "";
 }
