@@ -1,0 +1,72 @@
+Upgrade Dream Tale AI to use Google Gemini API instead of OpenAI for real AI story generation.
+
+Requirements:
+
+1. AI Story Generation:
+- Remove all OpenAI dependencies and API calls.
+- Integrate Google Gemini API using a secret environment variable named GEMINI_API_KEY.
+- Do not hardcode the API key anywhere in the source code.
+- Read the API key securely from Replit Secrets.
+- Use the Gemini model to generate unique, creative stories.
+
+2. Story Customization:
+Allow users to generate stories based on:
+- Child name
+- Age group
+- Story category
+- Language
+- Story length
+- Moral lesson
+
+Include categories:
+- Princess and fairy tales
+- Disney-style magical adventures
+- Animal stories
+- Fantasy stories
+- Adventure stories
+- Educational stories
+- Moral stories
+- Hindu mythology stories (Lord Krishna, Lord Rama, Hanuman, Lord Shiva, Ganesha, Mahabharata, Bhagavad Gita teachings)
+- Bible stories
+- Space and science stories
+
+3. AI Voice Narration:
+Add a complete text-to-speech audiobook feature using the browser's Speech Synthesis API so no paid API key is required.
+
+Add:
+- Play story button
+- Pause button
+- Resume button
+- Stop button
+- Voice selection dropdown
+- Male and female voice options depending on available system voices
+- Speed control slider
+- Pitch control slider
+- Volume control slider
+- Language-based voice selection
+- Highlight the current sentence or paragraph while it is being narrated
+- Show narration status such as "Speaking", "Paused", and "Stopped"
+
+4. User Interface:
+Create a beautiful Dream Tale AI audiobook experience:
+- Animated play/pause buttons
+- Story book style reader
+- Voice settings panel
+- Progress indicator while reading
+- Smooth animations
+- Mobile responsive design
+- Child-friendly colorful theme
+
+5. Performance:
+- Ensure the voice feature works in modern Chrome, Edge, and mobile browsers.
+- Handle cases where no voices are available.
+- Prevent multiple narrations from playing at the same time.
+- Cancel previous narration before starting a new one.
+
+6. Code Quality:
+- Keep the existing website design and features.
+- Add clean, well-structured, production-ready code.
+- Add comments explaining the Gemini integration and text-to-speech logic.
+- Ensure the application can run and deploy successfully on Replit.
+
+After implementation, provide instructions on how to add GEMINI_API_KEY in Replit Secrets and how to test the AI story generation and voice narration features.
