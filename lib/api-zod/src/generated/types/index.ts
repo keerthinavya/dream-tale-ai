@@ -23,6 +23,7 @@ export * from './storyInputStoryStyle';
 export * from './storyInputUniverse';
 export * from './storyInputWordLength';
 export * from './storyMood';
+export * from './storyPrivacyInput';
 export * from './storyStoryStyle';
 export * from './storyUniverse';
 export * from './storyWordLength';

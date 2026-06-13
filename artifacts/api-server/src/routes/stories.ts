@@ -10,6 +10,8 @@ import {
   DeleteStoryParams,
   ToggleFavoriteParams,
   ToggleFavoriteResponse,
+  UpdateStoryPrivacyParams,
+  UpdateStoryPrivacyBody,
   MakeStoryChoiceParams,
   MakeStoryChoiceBody,
   MakeStoryChoiceResponse,
@@ -197,6 +199,42 @@ router.patch("/stories/:id/favorite", async (req, res): Promise<void> => {
     .returning();
 
   res.json(ToggleFavoriteResponse.parse(serializeStory(story)));
+});
+
+router.patch("/stories/:id/privacy", async (req, res): Promise<void> => {
+  const params = UpdateStoryPrivacyParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const body = UpdateStoryPrivacyBody.safeParse(req.body);
+  if (!body.success) {
+    res.status(400).json({ error: body.error.message });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(storiesTable)
+    .where(eq(storiesTable.id, params.data.id));
+
+  if (!existing) {
+    res.status(404).json({ error: "Story not found" });
+    return;
+  }
+
+  const updates: Partial<typeof storiesTable.$inferInsert> = {};
+  if (body.data.isPublic !== undefined) updates.isPublic = body.data.isPublic;
+  if (body.data.hideChildName !== undefined) updates.hideChildName = body.data.hideChildName;
+
+  const [story] = await db
+    .update(storiesTable)
+    .set(updates)
+    .where(eq(storiesTable.id, params.data.id))
+    .returning();
+
+  res.json(GetStoryResponse.parse(serializeStory(story)));
 });
 
 router.post("/stories/:id/choice", async (req, res): Promise<void> => {

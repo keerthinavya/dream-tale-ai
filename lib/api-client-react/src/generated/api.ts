@@ -29,6 +29,7 @@ import type {
   Story,
   StoryChoiceInput,
   StoryInput,
+  StoryPrivacyInput,
   UniverseStat
 } from './api.schemas';
 
@@ -859,6 +860,78 @@ export const useToggleFavorite = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getToggleFavoriteMutationOptions(options));
+    }
+
+export const getUpdateStoryPrivacyUrl = (id: number,) => {
+
+
+
+
+  return `/api/stories/${id}/privacy`
+}
+
+/**
+ * @summary Update story sharing privacy settings
+ */
+export const updateStoryPrivacy = async (id: number,
+    storyPrivacyInput: StoryPrivacyInput, options?: RequestInit): Promise<Story> => {
+
+  return customFetch<Story>(getUpdateStoryPrivacyUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      storyPrivacyInput,)
+  }
+);}
+
+
+
+
+export const getUpdateStoryPrivacyMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStoryPrivacy>>, TError,{id: number;data: BodyType<StoryPrivacyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStoryPrivacy>>, TError,{id: number;data: BodyType<StoryPrivacyInput>}, TContext> => {
+
+const mutationKey = ['updateStoryPrivacy'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStoryPrivacy>>, {id: number;data: BodyType<StoryPrivacyInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateStoryPrivacy(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStoryPrivacyMutationResult = NonNullable<Awaited<ReturnType<typeof updateStoryPrivacy>>>
+    export type UpdateStoryPrivacyMutationBody = BodyType<StoryPrivacyInput>
+    export type UpdateStoryPrivacyMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update story sharing privacy settings
+ */
+export const useUpdateStoryPrivacy = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStoryPrivacy>>, TError,{id: number;data: BodyType<StoryPrivacyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStoryPrivacy>>,
+        TError,
+        {id: number;data: BodyType<StoryPrivacyInput>},
+        TContext
+      > => {
+      return useMutation(getUpdateStoryPrivacyMutationOptions(options));
     }
 
 export const getMakeStoryChoiceUrl = (id: number,) => {

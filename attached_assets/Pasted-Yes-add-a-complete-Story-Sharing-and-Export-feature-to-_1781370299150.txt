@@ -1,0 +1,81 @@
+Yes, add a complete Story Sharing and Export feature to Dream Tale AI.
+
+Requirements:
+
+1. Shareable Story Links:
+
+* Add a "Share Story" button for every generated story.
+* Generate a unique shareable URL for each story.
+* Anyone with the link should be able to view the story in a beautiful read-only storybook page.
+* Include the story title, language, category, child name (optional), illustrations, and moral lesson.
+* Add a "Copy Link" button with a success notification.
+
+2. PDF Story Download:
+
+* Add a "Download PDF" button.
+* Generate a high-quality PDF containing:
+
+  * Dream Tale AI logo and title page
+  * Story title
+  * Story illustrations
+  * Full story content
+  * Character list
+  * Moral lesson
+  * Story generation date
+  * Language information
+  * Decorative child-friendly design
+
+3. Audiobook Sharing:
+
+* Allow users to share a story with narration settings.
+* Preserve selected language and preferred voice when possible.
+* Include a "Listen Story" button on shared pages using the browser Speech Synthesis API.
+
+4. User Interface:
+
+* Add share options:
+
+  * Copy link
+  * Download PDF
+  * Share via WhatsApp
+  * Share via Email
+  * Native mobile sharing using the Web Share API
+
+* Show attractive share cards with:
+
+  * Story thumbnail
+  * Story title
+  * Category
+  * Reading time
+  * Language
+
+5. Story Storage:
+
+* Store generated stories securely with a unique ID.
+* Allow stories to be retrieved using their shareable links.
+* Use the existing database or add a free solution such as Firebase or Supabase if needed.
+* Prevent duplicate story records where possible.
+
+6. Privacy and Safety:
+
+* Give parents the option to:
+
+  * Make a story public or private.
+  * Hide the child’s name from shared stories.
+  * Delete shared links permanently.
+
+7. Technical Requirements:
+
+* Keep using Gemini API through GEMINI_API_KEY in Replit Secrets.
+* Continue using the browser Speech Synthesis API for free voice narration.
+* Ensure PDF generation works on desktop and mobile browsers.
+* Maintain the current Dream Tale AI design and all existing features.
+
+After implementation, test:
+
+* Creating a story
+* Generating a share link
+* Opening the shared story page
+* Downloading the PDF
+* Listening to the story narration
+* Sharing via WhatsApp and email

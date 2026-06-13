@@ -10,6 +10,7 @@ import { Profiles } from "@/pages/Profiles";
 import { CreateStory } from "@/pages/CreateStory";
 import { StoryLibrary } from "@/pages/StoryLibrary";
 import { StoryReader } from "@/pages/StoryReader";
+import { PublicStoryPage } from "@/pages/PublicStoryPage";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -18,6 +19,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/share/:id" component={PublicStoryPage} />
       <Route path="/story/:id" component={StoryReader} />
       <Route path="/:rest*">
         <Shell>

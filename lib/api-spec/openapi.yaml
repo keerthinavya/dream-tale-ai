@@ -222,6 +222,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/Story"
 
+  /stories/{id}/privacy:
+    patch:
+      operationId: updateStoryPrivacy
+      tags: [stories]
+      summary: Update story sharing privacy settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StoryPrivacyInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Story"
+
   /stories/{id}/choice:
     post:
       operationId: makeStoryChoice
@@ -404,11 +429,23 @@ components:
           type: ["string", "null"]
         isFavorite:
           type: boolean
+        isPublic:
+          type: boolean
+        hideChildName:
+          type: boolean
         readingProgress:
           type: integer
         createdAt:
           type: string
           format: date-time
+
+    StoryPrivacyInput:
+      type: object
+      properties:
+        isPublic:
+          type: boolean
+        hideChildName:
+          type: boolean
 
     StoryInput:
       type: object

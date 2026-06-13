@@ -22,6 +22,8 @@ export const storiesTable = pgTable("stories", {
   choices: text("choices"),
   illustrationUrl: text("illustration_url"),
   isFavorite: boolean("is_favorite").notNull().default(false),
+  isPublic: boolean("is_public").notNull().default(false),
+  hideChildName: boolean("hide_child_name").notNull().default(false),
   readingProgress: integer("reading_progress").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

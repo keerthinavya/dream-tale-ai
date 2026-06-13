@@ -148,8 +148,15 @@ export interface Story {
   /** @nullable */
   illustrationUrl?: string | null;
   isFavorite: boolean;
+  isPublic?: boolean;
+  hideChildName?: boolean;
   readingProgress?: number;
   createdAt: string;
+}
+
+export interface StoryPrivacyInput {
+  isPublic?: boolean;
+  hideChildName?: boolean;
 }
 
 export type StoryInputUniverse = typeof StoryInputUniverse[keyof typeof StoryInputUniverse];

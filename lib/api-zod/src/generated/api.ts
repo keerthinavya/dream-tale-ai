@@ -137,6 +137,8 @@ export const ListStoriesResponseItem = zod.object({
   "choices": zod.array(zod.string()).nullish(),
   "illustrationUrl": zod.string().nullish(),
   "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
   "readingProgress": zod.number().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -192,6 +194,8 @@ export const GetStoryResponse = zod.object({
   "choices": zod.array(zod.string()).nullish(),
   "illustrationUrl": zod.string().nullish(),
   "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
   "readingProgress": zod.number().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -229,6 +233,44 @@ export const ToggleFavoriteResponse = zod.object({
   "choices": zod.array(zod.string()).nullish(),
   "illustrationUrl": zod.string().nullish(),
   "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
+  "readingProgress": zod.number().optional(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update story sharing privacy settings
+ */
+export const UpdateStoryPrivacyParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateStoryPrivacyBody = zod.object({
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional()
+})
+
+export const UpdateStoryPrivacyResponse = zod.object({
+  "id": zod.number(),
+  "profileId": zod.number(),
+  "title": zod.string(),
+  "content": zod.string(),
+  "universe": zod.enum(['adventure', 'princess', 'disney', 'animals', 'fantasy', 'space-science', 'hindu-mythology', 'bible', 'moral-educational']),
+  "genre": zod.string(),
+  "mood": zod.enum(['peaceful', 'funny', 'exciting', 'educational', 'emotional', 'inspirational']),
+  "storyStyle": zod.enum(['rhyming-bedtime', 'fairy-tale', 'adventure', 'comedy', 'educational-journey']),
+  "wordLength": zod.enum(['short', 'medium', 'long']),
+  "creativity": zod.number().optional(),
+  "language": zod.string().nullish(),
+  "moralLesson": zod.string().nullish(),
+  "characterName": zod.string().nullish(),
+  "choices": zod.array(zod.string()).nullish(),
+  "illustrationUrl": zod.string().nullish(),
+  "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
   "readingProgress": zod.number().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -262,6 +304,8 @@ export const MakeStoryChoiceResponse = zod.object({
   "choices": zod.array(zod.string()).nullish(),
   "illustrationUrl": zod.string().nullish(),
   "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
   "readingProgress": zod.number().optional(),
   "createdAt": zod.coerce.date()
 })
@@ -300,6 +344,8 @@ export const GetRecentStoriesResponseItem = zod.object({
   "choices": zod.array(zod.string()).nullish(),
   "illustrationUrl": zod.string().nullish(),
   "isFavorite": zod.boolean(),
+  "isPublic": zod.boolean().optional(),
+  "hideChildName": zod.boolean().optional(),
   "readingProgress": zod.number().optional(),
   "createdAt": zod.coerce.date()
 })
