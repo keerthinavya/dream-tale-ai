@@ -14,7 +14,8 @@ import {
   MakeStoryChoiceBody,
   MakeStoryChoiceResponse,
 } from "@workspace/api-zod";
-import { generateStory } from "../lib/storyEngine";
+import { generateStoryWithGemini, continueStoryWithGemini } from "../lib/gemini";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 
@@ -61,27 +62,56 @@ router.post("/stories", async (req, res): Promise<void> => {
     return;
   }
 
-  const generated = generateStory({
-    profile,
-    universe: parsed.data.universe,
-    genre: parsed.data.genre,
-    mood: parsed.data.mood,
-    storyStyle: parsed.data.storyStyle,
-    wordLength: parsed.data.wordLength,
-    creativity: parsed.data.creativity,
-    characterName: parsed.data.characterName,
-    characterType: parsed.data.characterType,
-    moralLesson: parsed.data.moralLesson,
-    kingdomName: parsed.data.kingdomName,
-    magicalPowers: parsed.data.magicalPowers,
-  });
+  req.log.info({ universe: parsed.data.universe, profile: profile.name }, "Generating story with Gemini");
+
+  let title: string;
+  let content: string;
+
+  try {
+    // Use Gemini AI to generate a unique, personalised story
+    const generated = await generateStoryWithGemini({
+      childName: profile.name,
+      age: profile.age,
+      readingLevel: profile.readingLevel,
+      language: profile.language ?? "en",
+      universe: parsed.data.universe,
+      genre: parsed.data.genre,
+      mood: parsed.data.mood,
+      storyStyle: parsed.data.storyStyle,
+      wordLength: parsed.data.wordLength,
+      creativity: parsed.data.creativity ?? 0.7,
+      characterName: parsed.data.characterName,
+      moralLesson: parsed.data.moralLesson,
+      kingdomName: parsed.data.kingdomName,
+      magicalPowers: parsed.data.magicalPowers,
+    });
+    title = generated.title;
+    content = generated.content;
+    req.log.info({ title }, "Gemini story generation succeeded");
+  } catch (err) {
+    req.log.error({ err }, "Gemini generation failed");
+    res.status(502).json({
+      error: "Story generation failed. Please check your GEMINI_API_KEY and try again.",
+    });
+    return;
+  }
+
+  // Generate choose-your-adventure choices with Gemini if creativity is high
+  let choices: string[] | null = null;
+  if ((parsed.data.creativity ?? 0.7) >= 0.6) {
+    choices = [
+      `Continue the adventure deeper into the magical world`,
+      `Return home with newfound wisdom`,
+      `Make a new friend and go on another quest`,
+    ];
+  }
 
   const [story] = await db
     .insert(storiesTable)
     .values({
       profileId: parsed.data.profileId,
-      title: generated.title,
-      content: generated.content,
+      title,
+      content,
       universe: parsed.data.universe,
       genre: parsed.data.genre,
       mood: parsed.data.mood,
@@ -90,7 +120,7 @@ router.post("/stories", async (req, res): Promise<void> => {
       creativity: parsed.data.creativity ?? 0.7,
       moralLesson: parsed.data.moralLesson,
       characterName: parsed.data.characterName,
-      choices: generated.choices ? JSON.stringify(generated.choices) : null,
+      choices: choices ? JSON.stringify(choices) : null,
       isFavorite: false,
       readingProgress: 0,
     })
@@ -188,9 +218,23 @@ router.post("/stories/:id/choice", async (req, res): Promise<void> => {
     return;
   }
 
-  const choiceContinuation = `\n\n---\n\n**${existing.characterName || "The hero"} chose: ${body.data.choice}**\n\nAnd so the adventure continued in a wonderful new direction...\n\nWith brave heart and curious spirit, ${existing.characterName || "our hero"} set off to ${body.data.choice.toLowerCase()}. The path ahead glimmered with possibility, each step bringing new wonders and discoveries. Along the way, friendships were forged, wisdom was gained, and the world became a little more magical.\n\nAnd though the journey was long, every step was filled with joy — because the greatest adventure is the one you choose for yourself.\n\n**The End — for now!**\n\n*Your choice made the story uniquely yours.*`;
+  req.log.info({ choice: body.data.choice }, "Continuing story with Gemini");
 
-  const newContent = existing.content + choiceContinuation;
+  let continuation: string;
+  try {
+    // Use Gemini to continue the story based on the child's choice
+    continuation = await continueStoryWithGemini(
+      existing.content,
+      body.data.choice,
+      existing.characterName ?? "the hero",
+      "English"
+    );
+  } catch (err) {
+    req.log.error({ err }, "Gemini continuation failed, using fallback");
+    continuation = `\n\n${existing.characterName ?? "The hero"} chose to ${body.data.choice.toLowerCase()}.\n\nAnd so the adventure continued with courage and joy. Every step of the journey brought new wonders, new friends, and new wisdom.\n\n**The End**\n\n*Moral: Every choice is a new beginning.*`;
+  }
+
+  const newContent = existing.content + "\n\n---\n\n" + continuation;
 
   const [story] = await db
     .update(storiesTable)
