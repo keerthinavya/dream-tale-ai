@@ -17,6 +17,7 @@ import {
   MakeStoryChoiceResponse,
 } from "@workspace/api-zod";
 import { generateStoryWithGemini, continueStoryWithGemini } from "../lib/gemini";
+import { generateFallbackStory } from "../lib/storyEngine";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -94,11 +95,35 @@ router.post("/stories", async (req, res): Promise<void> => {
     content = generated.content;
     req.log.info({ title }, "Gemini story generation succeeded");
   } catch (err) {
-    req.log.error({ err }, "Gemini generation failed");
-    res.status(502).json({
-      error: "Story generation failed. Please check your GEMINI_API_KEY and try again.",
-    });
-    return;
+    const e = err as { status?: number };
+    // On quota/auth errors, fall back to template engine so the app still works
+    const isQuotaOrAuthError = e?.status === 429 || e?.status === 403 || e?.status === 401;
+    if (isQuotaOrAuthError) {
+      req.log.warn({ status: e?.status }, "Gemini quota/auth error — using template fallback");
+      const fallback = generateFallbackStory({
+        childName: profile.name,
+        age: profile.age,
+        readingLevel: profile.readingLevel,
+        language: storyLanguage,
+        universe: parsed.data.universe,
+        genre: parsed.data.genre,
+        mood: parsed.data.mood,
+        storyStyle: parsed.data.storyStyle,
+        wordLength: parsed.data.wordLength,
+        creativity: parsed.data.creativity ?? 0.7,
+        characterName: parsed.data.characterName,
+        moralLesson: parsed.data.moralLesson,
+        kingdomName: parsed.data.kingdomName,
+        magicalPowers: parsed.data.magicalPowers,
+      });
+      title = fallback.title;
+      content = fallback.content;
+      req.log.info({ title }, "Template fallback story generated");
+    } else {
+      req.log.error({ err }, "Gemini generation failed (non-quota error)");
+      res.status(502).json({ error: "Story generation failed. Please try again." });
+      return;
+    }
   }
 
   // Generate choose-your-adventure choices with Gemini if creativity is high
