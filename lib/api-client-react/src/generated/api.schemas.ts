@@ -85,6 +85,10 @@ export type StoryUniverse = typeof StoryUniverse[keyof typeof StoryUniverse];
 export const StoryUniverse = {
   adventure: 'adventure',
   princess: 'princess',
+  disney: 'disney',
+  animals: 'animals',
+  fantasy: 'fantasy',
+  'space-science': 'space-science',
   'hindu-mythology': 'hindu-mythology',
   bible: 'bible',
   'moral-educational': 'moral-educational',
@@ -134,6 +138,8 @@ export interface Story {
   wordLength: StoryWordLength;
   creativity?: number;
   /** @nullable */
+  language?: string | null;
+  /** @nullable */
   moralLesson?: string | null;
   /** @nullable */
   characterName?: string | null;
@@ -152,6 +158,10 @@ export type StoryInputUniverse = typeof StoryInputUniverse[keyof typeof StoryInp
 export const StoryInputUniverse = {
   adventure: 'adventure',
   princess: 'princess',
+  disney: 'disney',
+  animals: 'animals',
+  fantasy: 'fantasy',
+  'space-science': 'space-science',
   'hindu-mythology': 'hindu-mythology',
   bible: 'bible',
   'moral-educational': 'moral-educational',
@@ -201,6 +211,8 @@ export interface StoryInput {
      * @maximum 0.9
      */
   creativity?: number;
+  /** @nullable */
+  language?: string | null;
   /** @nullable */
   characterName?: string | null;
   /** @nullable */

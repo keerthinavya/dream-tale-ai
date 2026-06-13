@@ -23,6 +23,8 @@ export interface StoryInput {
      */
   creativity?: number;
   /** @nullable */
+  language?: string | null;
+  /** @nullable */
   characterName?: string | null;
   /** @nullable */
   characterType?: string | null;

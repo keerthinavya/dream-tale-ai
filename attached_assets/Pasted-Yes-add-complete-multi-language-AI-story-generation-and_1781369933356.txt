@@ -1,0 +1,71 @@
+Yes, add complete multi-language AI story generation and multilingual voice narration.
+
+Requirements:
+
+1. Language Selection:
+- Add a language dropdown in the UI.
+- Support at least:
+  - English 🇺🇸
+  - Hindi 🇮🇳
+  - Telugu 🇮🇳
+  - Tamil 🇮🇳
+  - Kannada 🇮🇳
+  - Malayalam 🇮🇳
+  - Spanish 🇪🇸
+  - French 🇫🇷
+  - German 🇩🇪
+  - Japanese 🇯🇵
+  - Chinese 🇨🇳
+  - Arabic 🇸🇦
+
+2. Gemini AI Story Generation:
+- Pass the selected language to Gemini in the prompt.
+- Generate the complete story in the chosen language.
+- Keep all existing features:
+  - Child name personalization
+  - Age-based storytelling
+  - Story categories
+  - Story length options
+  - Moral lessons
+  - Fairy tales and princess stories
+  - Fantasy and adventure stories
+  - Animal stories
+  - Educational stories
+  - Hindu mythology stories (Krishna, Rama, Hanuman, Shiva, Ganesha, Mahabharata, Bhagavad Gita teachings)
+  - Bible stories
+  - Space and science stories
+
+3. AI Voice Narration:
+- Automatically match the Speech Synthesis API voice with the selected language.
+- For example:
+  - Hindi → hi-IN voice
+  - Telugu → te-IN voice
+  - Tamil → ta-IN voice
+  - English → en-US or en-GB voice
+  - Spanish → es-ES voice
+  - French → fr-FR voice
+  - Japanese → ja-JP voice
+
+- Add a voice selection dropdown that shows only voices available for the selected language.
+- Provide controls for:
+  - Play
+  - Pause
+  - Resume
+  - Stop
+  - Speed adjustment
+  - Pitch adjustment
+  - Volume adjustment
+
+4. User Experience:
+- Automatically detect available browser voices.
+- Handle cases where a language voice is not available by showing a message or falling back to English.
+- Display the selected language and current narrator voice.
+- Ensure smooth switching between languages without refreshing the page.
+
+5. Technical Requirements:
+- Continue using GEMINI_API_KEY from Replit Secrets.
+- Do not use OpenAI or any paid voice API.
+- Keep the application responsive for mobile, tablet, and desktop.
+- Ensure all existing Dream Tale AI features continue to work.
+
+After implementation, test story generation and narration for English, Hindi, and Telugu to verify the language matching works correctly.

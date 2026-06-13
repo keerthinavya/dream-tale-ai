@@ -12,6 +12,10 @@ export type StoryUniverse = typeof StoryUniverse[keyof typeof StoryUniverse];
 export const StoryUniverse = {
   adventure: 'adventure',
   princess: 'princess',
+  disney: 'disney',
+  animals: 'animals',
+  fantasy: 'fantasy',
+  'space-science': 'space-science',
   'hindu-mythology': 'hindu-mythology',
   bible: 'bible',
   'moral-educational': 'moral-educational',

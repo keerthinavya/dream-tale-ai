@@ -121,6 +121,7 @@ export function CreateStory() {
     storyStyle: "adventure" as any,
     wordLength: "medium" as any,
     creativity: 0.7,
+    language: "en",
     characterName: "",
     moralLesson: "",
   });
@@ -188,6 +189,7 @@ export function CreateStory() {
           storyStyle: storyConfig.storyStyle,
           wordLength: storyConfig.wordLength,
           creativity: storyConfig.creativity,
+          language: storyConfig.language,
           characterName: storyConfig.characterName || undefined,
           moralLesson: storyConfig.moralLesson || undefined,
         },
@@ -410,6 +412,36 @@ export function CreateStory() {
               </div>
 
               <div className="space-y-6 bg-white/5 p-6 md:p-8 rounded-3xl border border-white/10 backdrop-blur-md">
+                {/* Language selection */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    🌍 Story Language
+                  </Label>
+                  <Select
+                    value={storyConfig.language}
+                    onValueChange={(v) => setStoryConfig((s) => ({ ...s, language: v }))}
+                  >
+                    <SelectTrigger className="bg-background/50">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="en">🇺🇸 English</SelectItem>
+                      <SelectItem value="hi">🇮🇳 Hindi</SelectItem>
+                      <SelectItem value="te">🇮🇳 Telugu</SelectItem>
+                      <SelectItem value="ta">🇮🇳 Tamil</SelectItem>
+                      <SelectItem value="kn">🇮🇳 Kannada</SelectItem>
+                      <SelectItem value="ml">🇮🇳 Malayalam</SelectItem>
+                      <SelectItem value="es">🇪🇸 Spanish</SelectItem>
+                      <SelectItem value="fr">🇫🇷 French</SelectItem>
+                      <SelectItem value="de">🇩🇪 German</SelectItem>
+                      <SelectItem value="ja">🇯🇵 Japanese</SelectItem>
+                      <SelectItem value="zh">🇨🇳 Chinese</SelectItem>
+                      <SelectItem value="ar">🇸🇦 Arabic</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">Gemini will write the entire story in this language. The narrator will auto-match the voice.</p>
+                </div>
+
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label>Mood</Label>

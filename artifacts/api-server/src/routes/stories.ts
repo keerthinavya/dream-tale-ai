@@ -62,18 +62,21 @@ router.post("/stories", async (req, res): Promise<void> => {
     return;
   }
 
-  req.log.info({ universe: parsed.data.universe, profile: profile.name }, "Generating story with Gemini");
+  // Prefer the per-story language chosen in the wizard; fall back to the profile's language
+  const storyLanguage = parsed.data.language ?? profile.language ?? "en";
+
+  req.log.info({ universe: parsed.data.universe, profile: profile.name, language: storyLanguage }, "Generating story with Gemini");
 
   let title: string;
   let content: string;
 
   try {
-    // Use Gemini AI to generate a unique, personalised story
+    // Use Gemini AI to generate a unique, personalised story in the chosen language
     const generated = await generateStoryWithGemini({
       childName: profile.name,
       age: profile.age,
       readingLevel: profile.readingLevel,
-      language: profile.language ?? "en",
+      language: storyLanguage,
       universe: parsed.data.universe,
       genre: parsed.data.genre,
       mood: parsed.data.mood,
@@ -120,6 +123,7 @@ router.post("/stories", async (req, res): Promise<void> => {
       creativity: parsed.data.creativity ?? 0.7,
       moralLesson: parsed.data.moralLesson,
       characterName: parsed.data.characterName,
+      language: storyLanguage,
       choices: choices ? JSON.stringify(choices) : null,
       isFavorite: false,
       readingProgress: 0,

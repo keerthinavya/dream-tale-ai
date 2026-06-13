@@ -376,7 +376,7 @@ components:
           type: string
         universe:
           type: string
-          enum: [adventure, princess, hindu-mythology, bible, moral-educational]
+          enum: [adventure, princess, disney, animals, fantasy, space-science, hindu-mythology, bible, moral-educational]
         genre:
           type: string
         mood:
@@ -390,6 +390,8 @@ components:
           enum: [short, medium, long]
         creativity:
           type: number
+        language:
+          type: ["string", "null"]
         moralLesson:
           type: ["string", "null"]
         characterName:
@@ -416,7 +418,7 @@ components:
           type: integer
         universe:
           type: string
-          enum: [adventure, princess, hindu-mythology, bible, moral-educational]
+          enum: [adventure, princess, disney, animals, fantasy, space-science, hindu-mythology, bible, moral-educational]
         genre:
           type: string
         mood:
@@ -432,6 +434,8 @@ components:
           type: number
           minimum: 0.1
           maximum: 0.9
+        language:
+          type: ["string", "null"]
         characterName:
           type: ["string", "null"]
         characterType:

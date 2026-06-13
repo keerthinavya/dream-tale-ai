@@ -12,6 +12,10 @@ export type StoryInputUniverse = typeof StoryInputUniverse[keyof typeof StoryInp
 export const StoryInputUniverse = {
   adventure: 'adventure',
   princess: 'princess',
+  disney: 'disney',
+  animals: 'animals',
+  fantasy: 'fantasy',
+  'space-science': 'space-science',
   'hindu-mythology': 'hindu-mythology',
   bible: 'bible',
   'moral-educational': 'moral-educational',

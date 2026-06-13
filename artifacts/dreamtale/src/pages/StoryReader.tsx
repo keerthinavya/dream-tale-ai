@@ -290,6 +290,7 @@ export function StoryReader() {
               >
                 <StoryNarrator
                   text={fullStoryText}
+                  language={story.language ?? "en"}
                   isNightMode={isNightMode}
                   onSentenceChange={handleSentenceChange}
                 />

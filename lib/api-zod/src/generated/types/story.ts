@@ -22,6 +22,8 @@ export interface Story {
   wordLength: StoryWordLength;
   creativity?: number;
   /** @nullable */
+  language?: string | null;
+  /** @nullable */
   moralLesson?: string | null;
   /** @nullable */
   characterName?: string | null;

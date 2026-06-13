@@ -18,6 +18,7 @@ export const storiesTable = pgTable("stories", {
   creativity: real("creativity").default(0.7),
   moralLesson: text("moral_lesson"),
   characterName: text("character_name"),
+  language: text("language").default("en"),
   choices: text("choices"),
   illustrationUrl: text("illustration_url"),
   isFavorite: boolean("is_favorite").notNull().default(false),
